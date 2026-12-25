@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import User from '../models/User.js';
+await mongoose.connect(process.env.MONGODB_URI);
+const email='demo@vynex.local';
+const passwordHash=await bcrypt.hash('Vynex123!',8);
+await User.findOneAndUpdate({email},{email,passwordHash,firstName:'Demo',lastName:'Member',role:'admin',isActive:true},{upsert:true,new:true});
+console.log('Demo user ready: demo@vynex.local / Vynex123!');
+await mongoose.disconnect();
