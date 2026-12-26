@@ -130,7 +130,7 @@ mongoose
   .connect(process.env.MONGODB_URI, mongoOptions)
   .then(() => {
     console.log(`MongoDB connected (worker ${process.pid})`);
-    server = app.listen(port, () => console.log(`VYNEX API running on ${port} (pid ${process.pid})`));
+    server = app.listen(port, "0.0.0.0", () => console.log(`VYNEX API running on ${port} (pid ${process.pid})`));
     server.keepAliveTimeout = 65000; // slightly above typical ALB 60s idle timeout
     server.headersTimeout = 66000;
   })
