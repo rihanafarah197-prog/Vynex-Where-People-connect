@@ -29,14 +29,33 @@ app.use((req, res, next) => {
   next();
 });
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((v) => v.trim());
+// Allowed frontend origins
+const allowedOrigins = [
+  'https://vynex-where-people-connect-meet-ikckubag6-vynex.vercel.app',
+  'https://vynex-where-people-connect-meet.vercel.app',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL || '')
+    .split(',')
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+];
+
+console.log('Allowed CORS origins:', allowedOrigins);
 
 app.use(
   cors({
-    origin: allowedOrigins,
-    exposedHeaders: ['X-Request-Id']
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.error('Blocked CORS origin:', origin);
+      return callback(null, false);
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+    exposedHeaders: ['X-Request-Id'],
+    optionsSuccessStatus: 204
   })
 );
 app.use(express.json({ limit: '32kb' }));
